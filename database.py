@@ -38,7 +38,8 @@ def save_user(username, image_paths):
         for path in image_paths:
             conn.execute(
                 "INSERT INTO face_samples (username, image_path) VALUES (?, ?)",
-                (username, path))
+                (username, path)
+            )
         conn.commit()
         return True
     except sqlite3.IntegrityError:
@@ -65,6 +66,15 @@ def delete_user(username):
     conn.commit()
     conn.close()
 
+def log_event(username, event):
+    conn = sqlite3.connect(DB_PATH)
+    conn.execute(
+        "INSERT INTO audit_log (username, event) VALUES (?, ?)",
+        (username, event)
+    )
+    conn.commit()
+    conn.close()
+
 def get_audit_logs():
     conn = sqlite3.connect(DB_PATH)
     rows = conn.execute(
@@ -72,10 +82,3 @@ def get_audit_logs():
     ).fetchall()
     conn.close()
     return rows
-
-def log_event(username, event):
-    conn = sqlite3.connect(DB_PATH)
-    conn.execute("INSERT INTO audit_log (username, event) VALUES (?, ?)",
-                 (username, event))
-    conn.commit()
-    conn.close()
